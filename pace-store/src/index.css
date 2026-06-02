@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --accent: #c8a96e;
+    --black: #0a0a0a;
+    --white: #fafaf7;
+    --cream: #f4f1ec;
+    --sand: #e8e3d9;
+  }
+  body { @apply bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300; }
+  * { @apply transition-colors duration-200; }
+}
+
+@layer components {
+  .btn-primary { @apply bg-gray-900 dark:bg-amber-500 text-white dark:text-gray-900 px-6 py-3 text-xs tracking-widest uppercase font-semibold hover:opacity-80 transition-all duration-200 rounded-none; }
+  .btn-outline { @apply border border-gray-900 dark:border-gray-300 text-gray-900 dark:text-gray-100 px-6 py-3 text-xs tracking-widest uppercase font-semibold hover:bg-gray-900 hover:text-white dark:hover:bg-gray-100 dark:hover:text-gray-900 transition-all duration-200; }
+  .input { @apply w-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-2.5 text-sm focus:outline-none focus:border-gray-900 dark:focus:border-amber-400 rounded; }
+  .card { @apply bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-sm; }
+  .admin-sidebar-link { @apply flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 rounded-lg transition-all; }
+  .admin-sidebar-link.active { @apply bg-gray-900 dark:bg-amber-500 text-white dark:text-gray-900; }
+  .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+  .table-row { @apply border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors; }
+}
+
+.scrollbar-hide::-webkit-scrollbar { display:none; }
+.scrollbar-hide { -ms-overflow-style:none; scrollbar-width:none; }
+
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.animate-marquee { animation: marquee 30s linear infinite; }
+
+@keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+.slide-in { animation: slideIn 0.3s ease-out; }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeIn 0.4s ease-out; }
