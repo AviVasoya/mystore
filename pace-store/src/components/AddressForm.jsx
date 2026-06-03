@@ -7,6 +7,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
   const [stateSearch, setStateSearch] = useState('');
   const [showStateDropdown, setShowStateDropdown] = useState(false);
   const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [manualCityMode, setManualCityMode] = useState(false);
   const cities = getCities(value.state);
 
   const set = (k, v) => onChange({ ...value, [k]: v });
@@ -15,9 +16,14 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
   const filteredCities = cities.filter(c => c.toLowerCase().includes(citySearch.toLowerCase()));
 
   useEffect(() => {
-    const close = () => { setShowStateDropdown(false); setShowCityDropdown(false); };
-    document.addEventListener('click', close);
-    return () => document.removeEventListener('click', close);
+    const close = (e) => {
+      if (!e.target.closest('[data-dropdown]')) {
+        setShowStateDropdown(false);
+        setShowCityDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
   }, []);
 
   return (
@@ -39,7 +45,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
 
       <div>
         <label className="text-sm font-medium mb-1 block">House / Flat / Building Name <span className="text-red-500">*</span></label>
-        <input className="input" placeholder="e.g. B-204, Sunshine Apartments" value={value.houseName || ''} onChange={e => set('houseName', e.target.value)} required />
+        <input id="houseName" name="houseName" className="input" placeholder="e.g. B-204, Sunshine Apartments" value={value.houseName || ''} onChange={e => set('houseName', e.target.value)} required />
       </div>
 
       <div>
@@ -59,7 +65,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* State Dropdown */}
-        <div className="relative" onClick={e => e.stopPropagation()}>
+        <div className="relative" data-dropdown onClick={e => e.stopPropagation()}>
           <label className="text-sm font-medium mb-1 block">State <span className="text-red-500">*</span></label>
           <div className="relative cursor-pointer" onClick={() => { setShowStateDropdown(s => !s); setShowCityDropdown(false); }}>
             <input className="input pr-8 cursor-pointer" placeholder="Select state" readOnly value={value.state || ''} />
@@ -76,7 +82,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
               <div className="overflow-y-auto max-h-44">
                 {filteredStates.map(s => (
                   <button key={s} className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${value.state === s ? 'bg-gray-100 dark:bg-gray-700 font-medium' : ''}`}
-                    onClick={() => { set('state', s); set('city', ''); setShowStateDropdown(false); setStateSearch(''); }}>
+                    onClick={() => { onChange({ ...value, state: s, city: '' }); setShowStateDropdown(false); setStateSearch(''); }}>
                     {s}
                   </button>
                 ))}
@@ -86,7 +92,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
         </div>
 
         {/* City Dropdown */}
-        <div className="relative" onClick={e => e.stopPropagation()}>
+        <div className="relative" data-dropdown onClick={e => e.stopPropagation()}>
           <label className="text-sm font-medium mb-1 block">City <span className="text-red-500">*</span></label>
           <div className="relative cursor-pointer" onClick={() => { if (value.state) { setShowCityDropdown(c => !c); setShowStateDropdown(false); } }}>
             <input className={`input pr-8 ${!value.state ? 'opacity-50' : 'cursor-pointer'}`} placeholder={value.state ? 'Select city' : 'Select state first'} readOnly value={value.city || ''} />
@@ -103,7 +109,7 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
               <div className="overflow-y-auto max-h-44">
                 {filteredCities.length > 0 ? filteredCities.map(c => (
                   <button key={c} className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${value.city === c ? 'bg-gray-100 dark:bg-gray-700 font-medium' : ''}`}
-                    onClick={() => { set('city', c); setShowCityDropdown(false); setCitySearch(''); }}>
+                    onClick={() => { set('city', c); setShowCityDropdown(false); setCitySearch(''); setManualCityMode(false); }}>
                     {c}
                   </button>
                 )) : (
@@ -115,14 +121,14 @@ export default function AddressForm({ value, onChange, showName = true, showPhon
                   </div>
                 )}
                 <button className="w-full text-left px-3 py-2 text-xs text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
-                  onClick={() => { set('city', ''); setShowCityDropdown(false); setCitySearch(''); }}>
+                  onClick={() => { setManualCityMode(true); setShowCityDropdown(false); setCitySearch(''); }}>
                   + Enter manually
                 </button>
               </div>
             </div>
           )}
           {/* Manual city input if not in list */}
-          {value.state && !getCities(value.state).includes(value.city) && value.city && (
+          {value.state && manualCityMode && (
             <input className="input mt-1 text-sm" placeholder="Type city name" value={value.city} onChange={e => set('city', e.target.value)} />
           )}
         </div>
